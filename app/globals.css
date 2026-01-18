@@ -77,7 +77,7 @@ html.intro-active {
 
 .marquee-content {
   display: inline-block;
-  animation: marquee 20s linear infinite;
+  animation: marquee 25s linear infinite;
   padding-right: 100%;
   will-change: transform;
 }
@@ -89,7 +89,17 @@ html.intro-active {
 /* Mobile optimization for marquee */
 @media (max-width: 768px) {
   .marquee-content {
-    animation-duration: 15s;
+    animation-duration: 20s;
+  }
+}
+
+/* Smooth fade in for marquee after intro */
+@keyframes marquee-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
   }
 }
 

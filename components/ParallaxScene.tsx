@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Image from 'next/image';
@@ -26,6 +26,7 @@ export default function ParallaxScene() {
   const backgroundRef = useRef<HTMLDivElement>(null);
   const middleRef = useRef<HTMLDivElement>(null);
   const foregroundRef = useRef<HTMLDivElement>(null);
+  const [introComplete, setIntroComplete] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -35,11 +36,11 @@ export default function ParallaxScene() {
     return () => ctx.revert();
   }, []);
 
-  // Mouse tracking effect - subtle horizontal shift (disabled on mobile for performance)
+  // Mouse tracking effect - subtle horizontal shift (disabled during intro and on mobile)
   useEffect(() => {
-    // Disable mouse tracking on mobile devices
+    // Disable mouse tracking on mobile devices or during intro
     const isMobile = window.innerWidth < 768;
-    if (isMobile) return;
+    if (isMobile || !introComplete) return;
 
     const handleMouseMove = (e: MouseEvent) => {
       if (!containerRef.current) return;
@@ -65,6 +66,15 @@ export default function ParallaxScene() {
 
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [introComplete]);
+
+  // Listen for intro completion
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIntroComplete(true);
+    }, 5000); // Intro takes about 5 seconds
+
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -109,19 +119,18 @@ export default function ParallaxScene() {
         />
       </div>
 
-    {/* Marquee Background Text - "FEEL THE STING" */}
-      
-        {/* <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[5] opacity-55 select-none overflow-hidden">
+      {/* Marquee Background Text - "FEEL THE STING" - Between spices and bottle */}
+      {introComplete && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[2.5] opacity-40 md:opacity-50 select-none overflow-hidden">
           <div className="marquee-container w-full">
             <div className="marquee-content">
-              <span className="text-[15vw] md:text-[18vw] font-black leading-none text-transparent bg-clip-text bg-gradient-to-b from-white/20 to-transparent whitespace-nowrap font-display">
-                FEEL THE STING FEEL THE STING 
+              <span className="text-[12vw] sm:text-[15vw] md:text-[18vw] font-black leading-none text-transparent bg-clip-text bg-gradient-to-b from-white/25 to-transparent whitespace-nowrap font-display">
+                FEEL THE STING FEEL THE STING FEEL THE STING 
               </span>
             </div>
           </div>
-        
-      </div> */}
-      
+        </div>
+      )}
 
       {/* Foreground Layer - Sauce Bottle - Fixed with mouse tracking only */}
       <div
